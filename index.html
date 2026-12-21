@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPORTIFY – Sports Equipment Store</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@1,800&display=swap">
+<style>
+/* ---------- Theme ---------- */
+:root { --navy:#0f2167; --volt:#d7f52e; --orange:#ff5a1f; --bg:#f3f5fb; --ink:#141a2e; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; scroll-padding-top:120px; }
+body { font-family:Barlow,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+h1,h2,.logo { font-family:'Barlow Condensed',Impact,sans-serif; font-style:italic; font-weight:800; line-height:1.05; }
+h2 { font-size:2.4rem; color:var(--navy); margin-bottom:1.5rem; }
+a { color:inherit; text-decoration:none; }
+section { padding:4rem 6%; }
+input,select,textarea,button { font:inherit; }
+input,select,textarea { padding:.7rem 1rem; border:1px solid #c7cde0; border-radius:8px; }
+button { cursor:pointer; }
+:focus-visible { outline:3px solid var(--orange); }
+/* ---------- Buttons ---------- */
+.btn { display:inline-block; background:var(--orange); color:#fff; border:2px solid var(--orange); border-radius:8px; padding:.65rem 1.4rem; font-weight:600; transition:transform .2s; }
+.btn:hover { transform:translateY(-3px); }
+.btn.outline { background:transparent; border-color:#fff; }
+.btn.outline.dark { color:var(--navy); border-color:var(--navy); }
+.btn.small { padding:.35rem .9rem; }
+/* ---------- Navigation ---------- */
+.nav { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:.8rem 4%; background:var(--navy); color:#fff; }
+.logo { font-size:2rem; color:var(--volt); display:flex; align-items:center; gap:.4rem; }
+.logo img { height:36px; }
+#menu { display:flex; gap:1.2rem; margin-right:auto; }
+#menu a:hover, footer a:hover { color:var(--volt); }
+#cartBtn,#menuBtn { background:none; border:0; color:#fff; font-size:1.3rem; }
+#menuBtn { display:none; }
+#count { background:var(--volt); color:var(--navy); border-radius:99px; padding:0 .5rem; font-size:.9rem; font-weight:600; }
+/* ---------- Hero ---------- */
+.hero { min-height:75vh; display:flex; flex-wrap:wrap; align-content:center; gap:1rem; color:#fff;
+  background:linear-gradient(100deg,rgba(15,33,103,.94) 40%,rgba(15,33,103,.35)), url(images/banner.jpg) center/cover, var(--navy); }
+.hero h1 { width:100%; max-width:11ch; font-size:clamp(3.2rem,9vw,7rem); }
+.hero p { width:100%; max-width:45ch; font-size:1.2rem; }
+/* ---------- Cards ---------- */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1.5rem; }
+.card { background:#fff; border-radius:14px; overflow:hidden; transition:transform .25s,box-shadow .25s; }
+.card:hover { transform:translateY(-6px); box-shadow:0 14px 28px rgba(15,33,103,.2); }
+.pic { position:relative; height:190px; display:grid; place-items:center; font-size:5rem; background:linear-gradient(135deg,#dfe6ff,#f3ffc2); }
+.pic::before { content:attr(data-e); }
+.pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.info { padding:1rem; }
+.price { font-size:1.3rem; font-weight:600; }
+.price s { font-size:.9rem; color:#777; margin:0 .4rem; }
+.price em { font-size:.9rem; color:#0a8a3a; font-style:normal; }
+.stars { color:#e89b00; margin-bottom:.6rem; }
+.actions { display:flex; gap:.5rem; }
+.actions .btn { flex:1; padding:.45rem; }
+.cat { border:0; text-align:left; }
+.cat b { display:block; padding:.8rem 1rem; font-size:1.1rem; }
+.tint { background:#e6ebfa; }
+.filters { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
+/* ---------- About, Contact, Footer ---------- */
+.band { background:var(--volt); }
+.band p { max-width:65ch; font-size:1.25rem; }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+address { font-style:normal; line-height:2.2; }
+form { display:grid; gap:.8rem; align-content:start; }
+footer { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2rem; padding:3rem 6%; background:var(--navy); color:#fff; }
+footer div > a:not(.logo), #footerCats a { display:block; }
+.social a { display:inline-grid; place-items:center; width:36px; height:36px; margin:.8rem .4rem 0 0; border:1px solid #fff; border-radius:50%; }
+footer small { grid-column:1/-1; }
+/* ---------- Cart, popup, toast ---------- */
+#cart { position:fixed; top:0; right:0; z-index:10; width:min(380px,100%); height:100%; overflow-y:auto; padding:1.5rem; background:#fff; box-shadow:-8px 0 30px rgba(0,0,0,.25); transform:translateX(110%); visibility:hidden; transition:.3s; }
+#cart.open { transform:none; visibility:visible; }
+.close { float:right; border:0; background:none; font-size:1.4rem; }
+.row { border-bottom:1px solid #ddd; padding:.8rem 0; }
+.row button { margin-right:.3rem; padding:0 .7rem; }
+#cart h3 { margin:1rem 0; }
+dialog { margin:auto; border:0; border-radius:14px; padding:2rem; width:min(360px,92%); }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+#toast { position:fixed; bottom:20px; left:50%; z-index:20; transform:translate(-50%,200%); visibility:hidden; background:var(--ink); color:var(--volt); padding:.8rem 1.4rem; border-radius:8px; transition:.3s; }
+#toast.show { transform:translate(-50%,0); visibility:visible; }
+/* ---------- Tablet and mobile ---------- */
+@media (max-width:1050px) {
+  #menuBtn { display:block; order:2; }
+  .logo { margin-right:auto; }
+  #menu { display:none; order:5; width:100%; flex-direction:column; }
+  #menu.open { display:flex; }
+  #search { order:4; width:100%; }
+}
+@media (max-width:700px) { .split { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<!-- Navigation -->
+<header class="nav">
+  <a href="#home" class="logo"><img src="images/logo.png" alt="" onerror="this.remove()">SPORTIFY</a>
+  <button id="menuBtn" aria-label="Open menu">☰</button>
+  <nav id="menu">
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#categories">Categories</a>
+    <a href="#about">About Us</a>
+    <a href="#contact">Contact Us</a>
+  </nav>
+  <input type="search" id="search" placeholder="Search by product name" aria-label="Search products">
+  <button id="cartBtn" aria-label="Open cart">🛒 <span id="count">0</span></button>
+  <button class="btn small" id="loginBtn">Login</button>
+</header>
+
+<main>
+  <!-- Hero banner -->
+  <section id="home" class="hero">
+    <h1>GEAR UP. PLAY HARD. WIN BIG.</h1>
+    <p>Cricket, football, fitness and more. Quality sports gear at prices that keep you in the game.</p>
+    <a href="#products" class="btn">Shop Now</a>
+    <a href="#categories" class="btn outline">Explore Categories</a>
+  </section>
+
+  <section>
+    <h2>Featured products</h2>
+    <div class="grid" id="featured"></div>
+  </section>
+
+  <section id="categories" class="tint">
+    <h2>Shop by category</h2>
+    <div class="grid" id="categoryGrid"></div>
+  </section>
+
+  <section id="products">
+    <h2>All products</h2>
+    <div class="filters">
+      <select id="category" aria-label="Filter by category"><option value="All">All categories</option></select>
+      <select id="sort" aria-label="Sort by price">
+        <option value="">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <section id="about" class="band">
+    <h2>About SPORTIFY</h2>
+    <p>SPORTIFY is a sports store for school players, weekend teams and fitness beginners. We provide quality sports equipment at affordable prices, so cost never keeps anyone off the field.</p>
+  </section>
+
+  <section id="contact" class="split">
+    <div>
+      <h2>Contact us</h2>
+      <!-- Sample details: replace with real ones -->
+      <address>📍 12 Stadium Road, Pune, Maharashtra<br>📞 +91 00000 00000<br>✉️ hello@sportify.example<br>🕘 Mon–Sat, 10 am to 8 pm</address>
+    </div>
+    <form id="contactForm">
+      <input name="name" placeholder="Your name" aria-label="Your name" required>
+      <input type="email" name="email" placeholder="Email address" aria-label="Email address" required>
+      <input type="tel" name="phone" placeholder="Phone number (10 digits)" aria-label="Phone number" pattern="[0-9]{10}" required>
+      <textarea name="message" rows="4" placeholder="Message" aria-label="Message" required></textarea>
+      <button class="btn">Submit</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div><a href="#home" class="logo">SPORTIFY</a><p>Quality gear, fair prices.</p>
+    <p class="social"><a href="https://facebook.com" aria-label="Facebook">f</a><a href="https://instagram.com" aria-label="Instagram">◎</a><a href="https://x.com" aria-label="X">𝕏</a><a href="https://youtube.com" aria-label="YouTube">▶</a></p></div>
+  <div><h3>Quick links</h3><a href="#home">Home</a><a href="#products">Products</a><a href="#about">About Us</a><a href="#contact">Contact Us</a></div>
+  <div><h3>Categories</h3><div id="footerCats"></div></div>
+  <div><h3>Newsletter</h3><p>hello@sportify.example<br>+91 00000 00000</p>
+    <form id="newsForm"><input type="email" placeholder="Your email" aria-label="Email for newsletter" required><button class="btn small">Subscribe</button></form></div>
+  <small>© 2026 SPORTIFY. All rights reserved.</small>
+</footer>
+
+<!-- Shopping cart drawer -->
+<aside id="cart" aria-label="Shopping cart">
+  <button class="close" id="closeCart" aria-label="Close cart">✕</button>
+  <h2>Your cart</h2>
+  <div id="cartItems"></div>
+  <h3>Total: <span id="total">₹0</span></h3>
+  <button class="btn" id="checkout">Checkout</button>
+</aside>
+
+<!-- Login popup (demo) -->
+<dialog id="loginBox">
+  <form id="loginForm">
+    <h2>Login</h2>
+    <input type="email" placeholder="Email" aria-label="Email" required>
+    <input type="password" placeholder="Password" aria-label="Password" required>
+    <button class="btn">Login</button>
+    <button type="button" class="btn outline dark" id="closeLogin">Cancel</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+// ---------- Data ----------
+// [name, category, price (₹), discount %, rating, image file, fallback icon]
+const products = [
+  ['Cricket Bat', 'Cricket', 1999, 20, 5, 'bat', '🏏'],
+  ['Cricket Ball', 'Cricket', 399, 10, 4, 'cricket-ball', '🔴'],
+  ['Football', 'Football', 899, 25, 5, 'soccer-ball', '⚽'],
+  ['Basketball', 'Basketball', 1099, 15, 4, 'basket-ball', '🏀'],
+  ['Badminton Racket', 'Badminton', 1299, 30, 4, 'racket', '🏸'],
+  ['Gym Dumbbells (pair)', 'Gym & Fitness', 2499, 18, 5, 'dumbbells', '🏋️'],
+  ['Sports Shoes', 'Sports Shoes', 2799, 35, 4, 'running-shoes', '👟'],
+  ['Sports T-shirt', 'Sports Clothing', 599, 40, 4, 'tshirt', '👕'],
+  ['Cricket Helmet', 'Cricket', 1599, 12, 5, 'helmet', '⛑️'],
+  ['Football Shoes', 'Football', 2299, 22, 4, 'football-shoes', '👟'],
+  ['Yoga Mat', 'Gym & Fitness', 699, 28, 4, 'yoga-mat', '🧘'],
+  ['Sports Bag', 'Accessories', 1199, 20, 4, 'bag', '🎒']
+].map(([name, cat, price, off, stars, img, icon], id) => ({ id, name, cat, price, off, stars, img, icon }));
+
+// [category name, image file, fallback icon]
+const categories = [
+  ['Cricket', 'cricket', '🏏'], ['Football', 'football', '⚽'], ['Basketball', 'basketball', '🏀'],
+  ['Badminton', 'badminton', '🏸'], ['Gym & Fitness', 'gym', '🏋️'], ['Sports Shoes', 'shoes', '👟'],
+  ['Sports Clothing', 'clothing', '👕'], ['Accessories', 'accessories', '🎒']
+];
+
+const cart = {}; // product id -> quantity
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const money = n => '₹' + n.toLocaleString('en-IN');
+const picture = (file, icon, alt) =>
+  `<div class="pic" data-e="${icon}"><img src="images/${file}.jpg" alt="${alt}" onerror="this.remove()"></div>`;
+
+let toastTimer;
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
+}
+
+// ---------- Products and categories ----------
+const card = p => `
+  <article class="card">
+    ${picture(p.img, p.icon, p.name)}
+    <div class="info">
+      <h3>${p.name}</h3>
+      <p class="price">${money(p.price)}<s>${money(Math.round(p.price / (1 - p.off / 100)))}</s><em>${p.off}% off</em></p>
+      <p class="stars" aria-label="${p.stars} out of 5 stars">${'★'.repeat(p.stars)}${'☆'.repeat(5 - p.stars)}</p>
+      <div class="actions">
+        <button class="btn" data-add="${p.id}">Add to Cart</button>
+        <button class="btn outline dark" data-buy="${p.id}">Buy Now</button>
+      </div>
+    </div>
+  </article>`;
+
+// Search, category filter and price sorting
+function showProducts() {
+  const text = $('search').value.trim().toLowerCase();
+  const cat = $('category').value;
+  const sort = $('sort').value;
+  const list = products.filter(p => p.name.toLowerCase().includes(text) && (cat === 'All' || p.cat === cat));
+  if (sort) list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
+  $('productGrid').innerHTML = list.map(card).join('') || '<p>No products found. Try another name or category.</p>';
+}
+
+$('featured').innerHTML = [0, 2, 4, 6].map(i => card(products[i])).join('');
+
+categories.forEach(([name, file, icon]) => {
+  $('category').add(new Option(name, name));
+  $('categoryGrid').innerHTML += `<button class="card cat" data-cat="${name}">${picture(file, icon, name)}<b>${name}</b></button>`;
+  $('footerCats').innerHTML += `<a href="#products" data-cat="${name}">${name}</a>`;
+});
+showProducts();
+
+$('category').onchange = $('sort').onchange = showProducts;
+$('search').oninput = showProducts;
+$('search').onkeydown = e => { if (e.key === 'Enter') $('products').scrollIntoView(); };
+
+// ---------- Cart ----------
+function showCart() {
+  let total = 0, count = 0;
+  $('cartItems').innerHTML = Object.entries(cart).map(([id, qty]) => {
+    const p = products[id];
+    total += p.price * qty;
+    count += qty;
+    return `<div class="row"><b>${p.name}</b><p>${money(p.price)} × ${qty} = ${money(p.price * qty)}</p>
+      <button data-qty="-1" data-id="${id}" aria-label="Decrease quantity">−</button>
+      <button data-qty="1" data-id="${id}" aria-label="Increase quantity">+</button>
+      <button data-remove="${id}">Remove</button></div>`;
+  }).join('') || '<p>Your cart is empty. Add a product to get started.</p>';
+  $('total').textContent = money(total);
+  $('count').textContent = count;
+}
+showCart();
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  showCart();
+  toast(`✅ ${products[id].name} added to cart`);
+}
+
+// One click listener for all generated buttons
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-add],[data-buy],[data-qty],[data-remove],[data-cat]');
+  if (!el) return;
+  const { add, buy, qty, id, remove, cat } = el.dataset;
+  if (add) addToCart(add);
+  if (buy) { addToCart(buy); $('cart').classList.add('open'); }
+  if (qty) { cart[id] += Number(qty); if (cart[id] < 1) delete cart[id]; showCart(); }
+  if (remove) { delete cart[remove]; showCart(); }
+  if (cat) {
+    $('search').value = '';
+    $('category').value = cat;
+    showProducts();
+    $('products').scrollIntoView();
+  }
+});
+
+$('cartBtn').onclick = () => $('cart').classList.add('open');
+$('closeCart').onclick = () => $('cart').classList.remove('open');
+$('checkout').onclick = () => {
+  if (!Object.keys(cart).length) return toast('Your cart is empty');
+  Object.keys(cart).forEach(id => delete cart[id]);
+  showCart();
+  toast('🎉 Demo order placed. No payment was taken.');
+};
+
+// ---------- Menu, login and forms ----------
+$('menuBtn').onclick = () => $('menu').classList.toggle('open');
+$('menu').onclick = () => $('menu').classList.remove('open');
+$('loginBtn').onclick = () => $('loginBox').showModal();
+$('closeLogin').onclick = () => $('loginBox').close();
+
+// Demo forms: nothing is sent or saved
+const forms = { loginForm: 'Logged in (demo)', contactForm: 'Thanks! Your message is noted (demo).', newsForm: 'Subscribed (demo)' };
+Object.entries(forms).forEach(([id, message]) => {
+  $(id).onsubmit = e => {
+    e.preventDefault();
+    e.target.reset();
+    if (id === 'loginForm') $('loginBox').close();
+    toast(message);
+  };
+});
+</script>
+</body>
+</html>
